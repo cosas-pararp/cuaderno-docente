@@ -1,0 +1,15 @@
+{
+  "name": "Cuaderno Docente",
+  "short_name": "Cuaderno",
+  "description": "Cuaderno del profesor: notas, asistencia, horario y observaciones, guardado en la nube.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f5fb",
+  "theme_color": "#4f46e5",
+  "lang": "es",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
