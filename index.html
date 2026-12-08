@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cuaderno Docente</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="theme-color" content="#0d2b4e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#f1f4f9;--card:#fff;--ink:#1b2432;--mut:#6a7588;--line:#e2e7f0;--pri:#1e88e5;--pri2:#e6f1fd;--ok:#2e9e5b;--warn:#e08a00;--bad:#d93636;--nav:#0d2b4e;--r:12px;--head:#f7f9fc}
+:root[data-theme=dark]{--bg:#0e1522;--card:#17202f;--ink:#e8edf6;--mut:#93a0b6;--line:#26324a;--pri:#4aa3f0;--pri2:#1b2c47;--nav:#0a1220;--head:#1b2638}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:14.5px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+svg{display:block}
+#shell{display:flex;height:100%}
+nav{display:flex;flex-direction:column;gap:2px;width:86px;padding:10px 6px;background:var(--nav);color:#9fb3cf;overflow-y:auto;flex:none}
+nav .logo{display:flex;justify-content:center;padding:8px 0 14px}
+nav .logo img{width:38px;height:38px;border-radius:10px}
+nav button{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;padding:9px 2px;border-radius:10px;cursor:pointer;color:inherit;font-size:11px;font-weight:600}
+nav button:hover{background:#ffffff14}
+nav button.on{background:var(--pri);color:#fff}
+nav .sp{flex:1}
+main{flex:1;min-width:0;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:10px 18px;background:var(--card);border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{font-size:18px;margin:0;font-weight:700;white-space:nowrap}
+#courseBar{display:flex;align-items:center;gap:6px;flex:1;min-width:0}
+#courseBar select{width:auto;max-width:260px;font-weight:700;padding:7px 10px}
+#sync{font-size:12px;color:var(--mut);white-space:nowrap;margin-left:auto}
+#themeBtn{font-size:16px;line-height:1}
+#app{flex:1;overflow:auto;padding:18px}
+.wrap{max-width:1180px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.card h3{margin:0 0 10px;font-size:15px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.course{cursor:pointer;border-top:5px solid var(--c);transition:transform .1s,box-shadow .1s}
+.course:hover{transform:translateY(-2px);box-shadow:0 6px 18px #0001}
+.course h3{margin:0 0 2px;font-size:16px}
+.mut{color:var(--mut)}.small{font-size:12.5px}
+.btn{border:1px solid var(--line);background:var(--card);padding:7px 13px;border-radius:9px;cursor:pointer;font-weight:600;white-space:nowrap}
+.btn:hover{border-color:var(--pri)}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.bad{color:var(--bad)}
+.btn.sm{padding:4px 10px;font-size:13px}
+.btn.ico{padding:6px 9px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row.sp{justify-content:space-between}
+.tabs{display:flex;gap:2px;overflow:auto;margin-bottom:12px;border-bottom:2px solid var(--line)}
+.tab{border:0;background:none;padding:9px 16px;cursor:pointer;white-space:nowrap;font-weight:700;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-2px}
+.tab.on{color:var(--pri);border-bottom-color:var(--pri)}
+.tbl{overflow:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--card);max-height:calc(100vh - 230px)}
+table{border-collapse:separate;border-spacing:0;width:100%}
+th,td{padding:0;border-bottom:1px solid var(--line);border-right:1px solid var(--line);text-align:center;white-space:nowrap}
+th{background:var(--head);position:sticky;top:0;font-size:12.5px;z-index:3;padding:7px 8px;font-weight:700}
+th.act{cursor:pointer;min-width:96px;border-top:4px solid var(--tc,#888)}
+th.act:hover{background:var(--pri2)}
+td:first-child,th:first-child{position:sticky;left:0;background:var(--card);text-align:left;z-index:4;min-width:170px;padding:0 10px;border-right:2px solid var(--line)}
+th:first-child{background:var(--head);z-index:5}
+td:first-child{cursor:pointer;height:38px}
+td:first-child:hover{color:var(--pri)}
+td input.g{width:100%;min-width:84px;height:38px;text-align:center;border:0;background:transparent;font-weight:600;border-radius:0}
+td input.g:focus{outline:2px solid var(--pri);outline-offset:-2px;background:var(--card)}
+td.avg,th.avg{background:var(--head);font-weight:800;padding:0 12px;min-width:90px}
+td.c1{background:rgba(217,54,54,.17)}td.c2{background:rgba(224,138,0,.2)}td.c3{background:rgba(46,158,91,.15)}td.c4{background:rgba(46,158,91,.32)}
+.nocolor td.c1,.nocolor td.c2,.nocolor td.c3,.nocolor td.c4{background:transparent}
+.g-ok{color:var(--ok)}.g-w{color:var(--warn)}.g-b{color:var(--bad)}
+.att{display:flex;gap:6px}
+.att button{width:40px;height:36px;border-radius:9px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:700}
+.att button.P.on{background:var(--ok);color:#fff;border-color:var(--ok)}
+.att button.F.on{background:var(--bad);color:#fff;border-color:var(--bad)}
+.att button.R.on{background:var(--warn);color:#fff;border-color:var(--warn)}
+.att button.J.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.list>div{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.list>div:last-child{border:0}
+.grow{flex:1;min-width:0}
+.av{width:34px;height:34px;border-radius:50%;background:var(--pri2);color:var(--pri);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex:none}
+.av.lg{width:60px;height:60px;font-size:22px}
+input[type=text],input[type=email],input[type=password],input[type=url],input[type=date],input[type=time],input[type=number],input[type=search],select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--pri);outline-offset:-1px}
+label{display:block;font-size:12.5px;color:var(--mut);margin:10px 0 4px;font-weight:600}
+.modal{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal .box{background:var(--card);border-radius:var(--r);padding:20px;width:100%;max-width:440px;max-height:90vh;overflow:auto}
+.modal h3{margin:0 0 4px}
+.sched{display:grid;grid-template-columns:repeat(5,minmax(160px,1fr));gap:12px;overflow:auto}
+.sched .day{margin:0}
+.sched .day.today{border-color:var(--pri);box-shadow:0 0 0 2px var(--pri2)}
+.sched .day h4{margin:0 0 8px;text-align:center}
+.slot{border-left:5px solid var(--c);background:var(--head);border-radius:9px;padding:8px 10px;margin-bottom:8px;cursor:pointer}
+.empty{text-align:center;padding:36px 10px;color:var(--mut)}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;background:var(--pri2);color:var(--pri);font-size:12px;font-weight:700}
+.pill.k{background:var(--c);color:#fff}
+.stat{font-size:28px;font-weight:800}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots i{width:24px;height:24px;border-radius:50%;border:3px solid transparent;cursor:pointer;background:var(--c)}
+.dots i.on{border-color:var(--ink)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.cal .h{background:var(--head);padding:6px;text-align:center;font-weight:700;font-size:12px}
+.cal .d{background:var(--card);min-height:96px;padding:4px;cursor:pointer;overflow:hidden}
+.cal .d.o{background:var(--head);opacity:.6}
+.cal .d.t .n{background:var(--pri);color:#fff}
+.cal .n{display:inline-flex;width:22px;height:22px;align-items:center;justify-content:center;border-radius:50%;font-size:12px;font-weight:700}
+.chip{display:block;font-size:11px;color:#fff;background:var(--c);border-radius:5px;padding:1px 5px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rub{width:100%}
+.rub .lv{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.rub .lv button{flex:1;min-width:90px;border:1px solid var(--line);background:var(--card);border-radius:9px;padding:8px 6px;cursor:pointer}
+.rub .lv button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.rub .lv b{display:block}
+.note{border-left:4px solid var(--c);padding:6px 10px;background:var(--head);border-radius:8px;margin-bottom:8px}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{border:0;background:var(--card);padding:6px 12px;cursor:pointer;font-weight:600}
+.seg button.on{background:var(--pri);color:#fff}
+.report h2{margin:0}
+.report table th,.report table td{padding:6px 10px;text-align:left}
+.report table td:first-child,.report table th:first-child{position:static;min-width:0}
+@media(max-width:760px){
+ #shell{flex-direction:column-reverse}
+ nav{flex-direction:row;width:100%;padding:4px 4px calc(4px + env(safe-area-inset-bottom));overflow-x:auto;overflow-y:hidden;gap:0}
+ nav .logo,nav .sp{display:none}
+ nav button{min-width:62px;padding:6px 4px;font-size:10.5px}
+ header{padding:8px 12px;gap:6px 8px}
+ header h1{font-size:16px}
+ #courseBar{order:3;flex:1 1 100%}
+ #courseBar select{flex:1;max-width:none}
+ #sync{font-size:11px}
+ #app{padding:12px}
+ .sched{grid-template-columns:repeat(5,170px)}
+ .cal .d{min-height:64px}.chip{font-size:9px}
+ .tbl{max-height:calc(100vh - 270px)}
+}
+@media print{
+ nav,header,.noprint{display:none!important}
+ html,body,#shell,main,#app{height:auto!important;overflow:visible!important;display:block;background:#fff!important;color:#000!important}
+ #app{padding:0}.card{border:0;padding:0}
+ .tbl{max-height:none;overflow:visible}
+}
+</style>
+</head>
+<body>
+<div id="shell">
+  <nav id="nav"></nav>
+  <main>
+    <header><h1 id="title">Cuaderno Docente</h1><div id="courseBar"></div><span id="sync"></span><button class="btn ico" id="themeBtn" data-a="themeToggle" title="Cambiar entre tema claro y oscuro">🌓</button></header>
+    <div id="app"></div>
+  </main>
+</div>
+<script src="app1.js"></script>
+<script src="app2.js"></script>
+<script src="app3.js"></script>
+
+</body>
+</html>
