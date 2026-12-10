@@ -1,4 +1,4 @@
-const CACHE = 'cuaderno-v3';
+const CACHE = 'cuaderno-v4';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './app1.js', './app2.js', './app3.js'];
 
 self.addEventListener('install', e => {
