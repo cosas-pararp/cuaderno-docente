@@ -1,11 +1,24 @@
 'use strict';
 /* ========== Render ========== */
 const NAV = [['home', 'home', 'Inicio'], ['cuaderno', 'book', 'Cuaderno'], ['asistencia', 'check', 'Asistencia'], ['horario', 'clock', 'Horario'], ['calendario', 'calendar', 'Calendario'], ['diario', 'diary', 'Diario'], ['rubricas', 'rubric', 'Rúbricas'], ['alumnado', 'users', 'Alumnado'], ['informes', 'chart', 'Informes'], ['ajustes', 'gear', 'Ajustes']];
-const VIEWS = { home: viewHome, cuaderno: viewCuaderno, asistencia: viewAsistencia, horario: viewHorario, calendario: viewCalendario, diario: viewDiario, rubricas: viewRubricas, alumnado: viewAlumnado, informes: viewInformes, ajustes: viewAjustes };
+const PRIMARY = ['home', 'cuaderno', 'asistencia', 'alumnado'];
+ICON.more = '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>';
+function hero() {
+  const h = new Date().getHours(), c = cur();
+  const g = h < 13 ? 'Buenos días' : h < 20 ? 'Buenas tardes' : 'Buenas noches';
+  const d = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+  return `<div class="wrap"><div class="hero"><div><div class="hello">${g} 👋</div><div class="date">${esc(d)}</div></div><div class="row">${c ? `<button class="btn" data-a="openCourse" data-id="${c.id}" data-v="asistencia">✅ Pasar lista</button><button class="btn" data-a="openCourse" data-id="${c.id}" data-v="cuaderno">📒 Cuaderno</button>` : ''}<button class="btn" data-a="go" data-v="calendario">🗓️ Calendario</button></div></div></div>`;
+}
+const VIEWS = { home: () => hero() + viewHome(), cuaderno: viewCuaderno, asistencia: viewAsistencia, horario: viewHorario, calendario: viewCalendario, diario: viewDiario, rubricas: viewRubricas, alumnado: viewAlumnado, informes: viewInformes, ajustes: viewAjustes };
 const WITH_COURSE = ['cuaderno', 'asistencia', 'diario', 'rubricas', 'alumnado', 'informes'];
 function render() {
   const keep = $('#app').scrollTop;
-  $('#nav').innerHTML = '<div class="logo"><img src="icon.svg" alt=""></div>' + NAV.map(([v, i, t]) => `<button class="${ui.view === v ? 'on' : ''}" data-a="go" data-v="${v}">${ic(i)}<span>${t}</span></button>`).join('') + '<div class="sp"></div>';
+  $('#nav').innerHTML = '<div class="logo"><img src="icon.svg" alt=""><b>Cuaderno<br>Docente</b></div>'
+    + NAV.map(([v, i, t]) => `<button class="${ui.view === v ? 'on' : ''} ${PRIMARY.includes(v) ? '' : 'sec'}" data-a="go" data-v="${v}">${ic(i)}<span>${t}</span></button>`).join('')
+    + `<button class="morebtn ${PRIMARY.includes(ui.view) ? '' : 'on'}" data-a="more">${ic('more')}<span>Más</span></button><div class="sp"></div>`;
+  let mo = $('#more'); if (!mo) { mo = document.createElement('div'); mo.id = 'more'; document.body.appendChild(mo); }
+  mo.classList.remove('open');
+  mo.innerHTML = NAV.filter(n => !PRIMARY.includes(n[0])).map(([v, i, t]) => `<button class="${ui.view === v ? 'on' : ''}" data-a="go" data-v="${v}">${ic(i)}<span>${t}</span></button>`).join('');
   $('#title').textContent = NAV.find(n => n[0] === ui.view)[2];
   const c = cur();
   $('#courseBar').innerHTML = WITH_COURSE.includes(ui.view) && S.courses.length ? `<select id="courseSel" title="Clase">${S.courses.map(x => `<option value="${x.id}" ${c && x.id === c.id ? 'selected' : ''}>${esc(x.name)}${x.subject ? ' · ' + esc(x.subject) : ''}</option>`).join('')}</select><button class="btn ico" data-a="editCourse" title="Editar clase">✎</button><button class="btn ico" data-a="newCourse" title="Nueva clase">＋</button>` : '';
@@ -16,11 +29,13 @@ function render() {
 
 /* ========== Eventos ========== */
 document.addEventListener('click', async e => {
+  if (!e.target.closest('#more,.morebtn')) { const mo = $('#more'); if (mo) mo.classList.remove('open'); }
   const t = e.target.closest('[data-a]'); if (!t) return;
   if (t.tagName === 'A') e.preventDefault();
   if (t.classList.contains('chip')) e.stopPropagation();
   const a = t.dataset.a, c = cur(), d = t.dataset;
   switch (a) {
+    case 'more': $('#more').classList.toggle('open'); break;
     case 'go': ui.view = d.v; if (d.v !== 'alumnado') ui.studId = null; if (d.v !== 'rubricas') ui.rubId = null; render(); break;
     case 'openCourse': ui.courseId = d.id; localStorage.setItem('cd_course', d.id); ui.view = d.v || 'cuaderno'; ui.evalId = null; ui.studId = null; ui.rubId = null; render(); break;
     case 'demo': demo(); break;
