@@ -1,6 +1,6 @@
 'use strict';
 /* ========== Render ========== */
-const NAV = [['home', 'home', 'Inicio'], ['cuaderno', 'book', 'Cuaderno'], ['asistencia', 'check', 'Asistencia'], ['horario', 'clock', 'Horario'], ['calendario', 'calendar', 'Calendario'], ['diario', 'diary', 'Diario'], ['rubricas', 'rubric', 'Rúbricas'], ['alumnado', 'users', 'Alumnado'], ['informes', 'chart', 'Informes'], ['ajustes', 'gear', 'Ajustes']];
+const NAV = [['home', 'home', 'Inicio'], ['cuaderno', 'book', 'Cuaderno'], ['asistencia', 'check', 'Asistencia'], ['horario', 'clock', 'Horario'], ['calendario', 'calendar', 'Calendario'], ['diario', 'diary', 'Diario'], ['rubricas', 'rubric', 'Rúbricas'], ['alumnado', 'users', 'Alumnado'], ['informes', 'chart', 'Informes'], ['herramientas', 'tools', 'Herramientas'], ['ajustes', 'gear', 'Ajustes']];
 const PRIMARY = ['home', 'cuaderno', 'asistencia', 'alumnado'];
 ICON.more = '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>';
 function hero() {
@@ -9,8 +9,8 @@ function hero() {
   const d = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
   return `<div class="wrap"><div class="hero"><div><div class="hello">${g} 👋</div><div class="date">${esc(d)}</div></div><div class="row">${c ? `<button class="btn" data-a="openCourse" data-id="${c.id}" data-v="asistencia">✅ Pasar lista</button><button class="btn" data-a="openCourse" data-id="${c.id}" data-v="cuaderno">📒 Cuaderno</button>` : ''}<button class="btn" data-a="go" data-v="calendario">🗓️ Calendario</button></div></div></div>`;
 }
-const VIEWS = { home: () => hero() + viewHome(), cuaderno: viewCuaderno, asistencia: viewAsistencia, horario: viewHorario, calendario: viewCalendario, diario: viewDiario, rubricas: viewRubricas, alumnado: viewAlumnado, informes: viewInformes, ajustes: viewAjustes };
-const WITH_COURSE = ['cuaderno', 'asistencia', 'diario', 'rubricas', 'alumnado', 'informes'];
+const VIEWS = { home: () => hero() + viewHome() + attention(), herramientas: viewHerramientas, cuaderno: viewCuaderno, asistencia: viewAsistencia, horario: viewHorario, calendario: viewCalendario, diario: viewDiario, rubricas: viewRubricas, alumnado: viewAlumnado, informes: viewInformes, ajustes: viewAjustes };
+const WITH_COURSE = ['herramientas', 'cuaderno', 'asistencia', 'diario', 'rubricas', 'alumnado', 'informes'];
 function render() {
   const keep = $('#app').scrollTop;
   $('#nav').innerHTML = '<div class="logo"><img src="icon.svg" alt=""><b>Cuaderno<br>Docente</b></div>'
@@ -93,6 +93,7 @@ document.addEventListener('click', async e => {
     case 'logout': cfg.token = ''; saveCfg(); setStatus(''); render(); break;
     case 'login': case 'register': await auth(a); break;
     case 'wipe': if (confirm('Se borrarán TODOS tus datos. ¿Continuar?') && confirm('Última confirmación: esto no se puede deshacer.')) { S = norm(); ui.courseId = null; save(); ui.view = 'home'; render(); } break;
+    default: toolsClick(a, d);
   }
 });
 document.addEventListener('change', e => {
