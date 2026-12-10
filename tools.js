@@ -46,6 +46,18 @@ function viewHerramientas() {
     ${c.acts.length ? `<select id="statA">${c.acts.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select><button class="btn pri" style="margin-top:12px" data-a="statShow">Ver estadísticas</button><div id="statOut" style="margin-top:12px"></div>` : '<div class="empty">Esta clase no tiene actividades.</div>'}</div>
   </div></div>`;
 }
+/* ========== Cuentas: la URL del servidor ya viene puesta ========== */
+const DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbxXCL3pVtU2VwSYPR8VsARsU0k5mhU4XiBa0dvxn6wp2BmpxQuwdP5MM9t5T9fJyVFC/exec';
+const _viewAjustes = viewAjustes;
+viewAjustes = function () {
+  return _viewAjustes().replace(/<p class="mut small">Pega la URL[\s\S]*?<label>URL del backend<\/label><input[^>]*>/,
+    `<p class="mut small">Crea tu cuenta con tu correo y una contraseña de 6 caracteres o más. Tus datos se guardarán en la nube y los tendrás en todos tus dispositivos. Cada persona tiene su propia cuenta.</p>
+    <details><summary class="mut small" style="cursor:pointer">Avanzado: servidor</summary><label>URL del servidor</label><input type="url" id="cUrl" value="${esc(cfg.url || DEFAULT_URL)}"></details>`);
+};
+function loginBanner() {
+  if (cfg.token || localStorage.getItem('cd_nobanner')) return '';
+  return `<div class="wrap"><div class="card row sp" style="border-color:var(--pri)"><div class="grow"><b>☁️ Crea tu cuenta gratis</b><div class="mut small">Guarda tus datos en la nube y úsalos en el móvil y en el ordenador.</div></div><div class="row"><button class="btn pri" data-a="go" data-v="ajustes">Crear cuenta / Entrar</button><button class="btn" data-a="hideBanner">Ahora no</button></div></div></div>`;
+}
 function attention() {
   const rows = [];
   S.courses.forEach(c => c.students.forEach(s => {
@@ -55,12 +67,13 @@ function attention() {
     if (why.length) rows.push({ c, s, why: why.join(' · '), k: f == null ? 5 : f });
   }));
   rows.sort((x, y) => x.k - y.k);
-  if (!rows.length) return '';
-  return `<div class="wrap"><div class="card"><h3>⚠️ Requieren atención</h3><div class="list">${rows.slice(0, 8).map(r => `<div><span class="av">${esc(initials(r.s.name))}</span><div class="grow"><b>${esc(r.s.name)}</b><div class="mut small">${esc(r.c.name)} · ${esc(r.why)}</div></div><button class="btn sm" data-a="verFicha" data-id="${r.c.id}" data-s="${r.s.id}">Ver</button></div>`).join('')}</div></div></div>`;
+  if (!rows.length) return loginBanner();
+  return loginBanner() + `<div class="wrap"><div class="card"><h3>⚠️ Requieren atención</h3><div class="list">${rows.slice(0, 8).map(r => `<div><span class="av">${esc(initials(r.s.name))}</span><div class="grow"><b>${esc(r.s.name)}</b><div class="mut small">${esc(r.c.name)} · ${esc(r.why)}</div></div><button class="btn sm" data-a="verFicha" data-id="${r.c.id}" data-s="${r.s.id}">Ver</button></div>`).join('')}</div></div></div>`;
 }
 function toolsClick(a, d) {
   const c = cur();
   switch (a) {
+    case 'hideBanner': localStorage.setItem('cd_nobanner', '1'); render(); break;
     case 'verFicha': ui.courseId = d.id; localStorage.setItem('cd_course', d.id); ui.studId = d.s; ui.view = 'alumnado'; render(); break;
     case 'todoAdd': { const t = $('#todoIn').value.trim(); if (!t) break; todos().unshift({ id: uid(), text: t, done: false }); save(); render(); break; }
     case 'todoToggle': { const t = todos().find(x => x.id === d.id); if (t) { t.done = !t.done; save(); render(); } break; }
