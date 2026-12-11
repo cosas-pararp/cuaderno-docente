@@ -1,5 +1,5 @@
-const CACHE = 'cuaderno-v8';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './app1.js', './app2.js', './tools.js', './mejoras.js', './temas.js', './app3.js'];
+const CACHE = 'cuaderno-v9';
+const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './app1.js', './app2.js', './tools.js', './mejoras.js', './temas.js', './importar.js', './app3.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
