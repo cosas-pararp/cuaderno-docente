@@ -6,10 +6,12 @@
 <title>Cuaderno Docente</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADABAMAAACg8nE0AAAAMFBMVEX////z9/nm7vjX3f3M1P3H0v6r3r68xfu4tPWltPxsxY0+rW4Wo0qBeuxeVudPRuW0fdjwAAAC/ElEQVR42u3bv2uTQRgH8O+9ralkenFQzPSm1QwBQUQcpUNxcBKE4mRjBx110lFHFcQsIgi2SYYsgu1fINVVkEwVWkneQd6iIJ5LWmJ8X4c3P6Dx3tzz5g4afN4l5T16nz733t3zXu4qIti9HDDAAAMMMMAAAwwwwAADDDAwMRA+vnJxXmhds099ZTVCtQiMHvgAdht6f+fxPZcawbYPAGdcPeDgMjWC8Eb82d3QbOuWR4tgr/c5o/swrxEjWO7/oP0U9kkRDFlPM4IDSQJ+0wcKDQjpI2qTBPwZPiRdYIsE/KI3UYMEuPQmkjxdM8AAA1MPHGtGquvHogmgmFcWnaiaAEoJZadMAEn5QZgAZEJZaAJ4nlD2PfE3Z/WAr0112XUTQLjAI5kBBhiYZkBzshOXlJm3+1oaAOZW1WWP7hloonzqKo5KTrbei3zbSf9bQtm6kZx8h6cKBhhg4D/IyVg4nHKiT0aBufsjtz6XTTbRvNYtszlZTFcvkkk7ACaA3dFbb432ou6TkQBaZsdBk+ciBqwAhbpdIFcvVKwCNaBgE8i6QMYmUNPbDksNZLxxX3dOCNzW3PJMCzglYLitbQEoAgDuWgNEGQDavjUg6wLAmr2RXAWATsUakPUAYMfeZLcKAGHJMCDefOztpmRKABCYnq6zeVGMp4YCAEQl08AtQFQBwCkDwL40DSwCyLkATrsAcNNKRhPVQR/1jQNbiEOIB9kr8zl5vRdCDQDCinmgLQEgd9IDgG0LbxXRCgCIOqGPEh9yIAdZMoANIA5BNxGk6aZBf2y1fTvAIIQ1WHp17IXQqdgCeiHswNrLbyC1E0E6IFoh9dEUGS2QhEGmdc7u0MtbdLX54t+J4DxpGas+gdhZBuksojPudjThYUdnXGCRnTWaM2jnlu5XZx6tF/WPIUQN3RUbsZuepR56fE8EMg/jAN5p1n/Oow60eAHwRWoeZ/2gHvyqK3y5dMHTq37m2U9lNYL/N5YBBhhggAEGGGCAAQYYYODIAH8BZHPqbHq0a0gAAAAASUVORK5CYII=">
 <meta name="theme-color" content="#0d2b4e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cuaderno">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root{--bg:#f3f5fa;--card:#fff;--ink:#17202e;--mut:#667388;--line:#e4e8f1;--pri:#1e88e5;--pri2:#e7f1fd;--ok:#2e9e5b;--warn:#e08a00;--bad:#d93636;--nav:#0d2b4e;--r:14px;--head:#f6f8fc;--sh:0 1px 2px rgba(16,24,40,.05),0 6px 18px rgba(16,24,40,.05)}
 :root[data-theme=dark]{--bg:#0d1420;--card:#161f2e;--ink:#e8edf6;--mut:#94a1b8;--line:#25314a;--pri:#4aa3f0;--pri2:#1a2b46;--nav:#091120;--head:#1a2536;--sh:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.25)}
@@ -180,6 +182,24 @@ label{display:block;font-size:12.5px;color:var(--mut);margin:12px 0 5px;font-wei
  .modal{align-items:flex-end;padding:0}
  .modal .box{max-width:none;border-radius:22px 22px 0 0;animation:up .22s}
 }
+html{-webkit-text-size-adjust:100%}
+body{overscroll-behavior-y:none}
+button,.tab,nav button,.course,.slot{touch-action:manipulation}
+@supports(height:100dvh){html,body{height:100dvh}}
+@media(max-width:760px){
+ input,select,textarea{font-size:16px}
+ .btn{min-height:40px}.btn.sm{min-height:36px}
+ .card{padding:14px}
+ td:first-child,th:first-child{min-width:112px;padding:0 8px;font-size:13px}
+ td input.g{min-width:72px;height:46px;font-size:16px}
+ th.act{min-width:86px}
+ .att button{width:46px;height:44px}
+ .tabs{margin-inline:-14px;padding-inline:14px}
+ .tbl{max-height:calc(100dvh - 290px)}
+ .modal .box{max-height:88dvh;padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+ .hero .row{width:100%}.hero .row .btn{flex:1}
+}
+@media(max-width:760px) and (orientation:landscape){nav button span{display:none}nav button{padding:8px 2px}.hero{display:none}}
 @media print{
  nav,header,#more,.noprint{display:none!important}
  html,body,#shell,main,#app{height:auto!important;overflow:visible!important;display:block;background:#fff!important;color:#000!important}
