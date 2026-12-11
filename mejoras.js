@@ -49,12 +49,27 @@ viewAjustes = function () {
   return _vAjustes().replace('<div class="card"><h3>Apariencia</h3>', card + '<div class="card"><h3>Apariencia</h3>');
 };
 
-/* ---- Cuaderno: orden por nota y fila de medias ---- */
+/* ---- Orden de alumnos: nombre, apellidos o nota ---- */
+const SORTS = ['nombre', 'apellidos', 'nota'], SORT_LABEL = { nombre: 'Nombre A–Z', apellidos: 'Apellidos A–Z', nota: 'Nota ↓' };
+ui.sortBy = localStorage.getItem('cd_sort') || 'apellidos';
+const _surn = n => { if (n.includes(',')) return n; const w = n.trim().split(/\s+/); return w.length > 1 ? w.slice(1).join(' ') + ' ' + w[0] : n; };
+const _cmp = c => {
+  if (ui.sortBy === 'nota') return (a, b) => (finalAvg(c, b.id) ?? -1) - (finalAvg(c, a.id) ?? -1) || a.name.localeCompare(b.name, 'es');
+  if (ui.sortBy === 'apellidos') return (a, b) => _surn(a.name).localeCompare(_surn(b.name), 'es');
+  return (a, b) => a.name.localeCompare(b.name, 'es');
+};
+const withOrder = fn => function () {
+  const c = cur(); if (!c || !c.students.length) return fn();
+  const orig = c.students; c.students = [...orig].sort(_cmp(c));
+  try { return fn(); } finally { c.students = orig; }
+};
+
+/* ---- Cuaderno: fila de medias y botón de orden ---- */
 const _vCuaderno = viewCuaderno;
 viewCuaderno = function () {
   const c = cur(); if (!c || !c.students.length) return _vCuaderno();
   const orig = c.students; let h;
-  if (ui.sortBy === 'nota') c.students = [...orig].sort((a, b) => (finalAvg(c, b.id) ?? -1) - (finalAvg(c, a.id) ?? -1));
+  c.students = [...orig].sort(_cmp(c));
   try { h = _vCuaderno(); } finally { c.students = orig; }
   const mean = arr => { const v = arr.filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
   const cell = v => `<td class="avg ${bgc(v)} ${cls(v)}">${fmt(v)}</td>`;
@@ -66,7 +81,8 @@ viewCuaderno = function () {
     if (ev) foot = `<td>Media de la clase</td>${acts.map(a => cell(mean(c.students.map(s => actScore(c, a, s.id))))).join('')}${cell(mean(c.students.map(s => evalAvg(c, ev, s.id))))}${cell(mean(c.students.map(s => finalAvg(c, s.id))))}`;
   }
   if (foot) h = h.replace('</tbody></table>', `</tbody><tfoot><tr class="mean-row">${foot}</tr></tfoot></table>`);
-  return h.replace('<button class="btn sm" data-a="pick">', `<button class="btn sm" data-a="sortToggle">${ui.sortBy === 'nota' ? '↕ Orden: nota' : '↕ Orden: A–Z'}</button><button class="btn sm" data-a="pick">`);
+  h = h.replace('<th>Alumno</th>', '<th data-a="sortToggle" style="cursor:pointer" title="Cambiar el orden">Alumno ↕</th>');
+  return h.replace('<button class="btn sm" data-a="pick">', `<button class="btn sm" data-a="sortToggle" title="Cambiar el orden de los alumnos">↕ ${SORT_LABEL[ui.sortBy]}</button><button class="btn sm" data-a="pick">`);
 };
 
 /* ---- Ficha del alumno: gráfica de evolución ---- */
@@ -88,12 +104,13 @@ function evoChart(c, s) {
   ${pts.map((p, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="4"><title>${esc(p.a.name)}: ${fmt(p.v)}</title></circle>`).join('')}${lab}</svg>
   <div class="lgd"><span><i></i>${esc(s.name.split(' ')[0])}</span><span><i class="d"></i>Media de la clase</span></div></div>`;
 }
-const _vAlumnado = viewAlumnado;
+const _vAlumnado = withOrder(viewAlumnado);
 viewAlumnado = function () {
   let h = _vAlumnado(); const c = cur(); const s = c && c.students.find(x => x.id === ui.studId); if (!s) return h;
   const mk = '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">';
   return h.replace(mk, evoChart(c, s) + mk);
 };
+viewAsistencia = withOrder(viewAsistencia);
 
 /* ---- Inicio: notas por clase ---- */
 const _vHome = viewHome;
@@ -152,7 +169,7 @@ toolsClick = function (a, d) {
   switch (a) {
     case 'search': openSearch(); return;
     case 'accent': localStorage.setItem('cd_accent', d.v); applyAccent(); render(); return;
-    case 'sortToggle': ui.sortBy = ui.sortBy === 'nota' ? '' : 'nota'; render(); return;
+    case 'sortToggle': ui.sortBy = SORTS[(SORTS.indexOf(ui.sortBy) + 1) % SORTS.length]; localStorage.setItem('cd_sort', ui.sortBy); render(); return;
   }
   _toolsClick(a, d);
 };
