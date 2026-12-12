@@ -47,13 +47,31 @@ function viewHerramientas() {
   </div></div>`;
 }
 /* ========== Cuentas: la URL del servidor ya viene puesta ========== */
-const DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbxXCL3pVtU2VwSYPR8VsARsU0k5mhU4XiBa0dvxn6wp2BmpxQuwdP5MM9t5T9fJyVFC/exec';
+const DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbxBdco0DE7j3psD20Cf8OtqXsn3uQVTd39LZEEABQzl0JjfvXb7naigIFIiVqow_JHZ/exec';
 const _viewAjustes = viewAjustes;
 viewAjustes = function () {
-  return _viewAjustes().replace(/<p class="mut small">Pega la URL[\s\S]*?<label>URL del backend<\/label><input[^>]*>/,
+  return _viewAjustes().replace('<div class="wrap" style="max-width:680px">', '<div class="wrap" style="max-width:680px">' + installCard()).replace(/<p class="mut small">Pega la URL[\s\S]*?<label>URL del backend<\/label><input[^>]*>/,
     `<p class="mut small">Crea tu cuenta con tu correo y una contraseña de 6 caracteres o más. Tus datos se guardarán en la nube y los tendrás en todos tus dispositivos. Cada persona tiene su propia cuenta.</p>
     <details><summary class="mut small" style="cursor:pointer">Avanzado: servidor</summary><label>URL del servidor</label><input type="url" id="cUrl" value="${esc(cfg.url || DEFAULT_URL)}"></details>`);
 };
+/* ========== Instalar la app ========== */
+let deferredInstall = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; if (['home', 'ajustes'].includes(ui.view)) render(); });
+addEventListener('appinstalled', () => { deferredInstall = null; render(); });
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function installCard() {
+  if (isStandalone()) return '';
+  const how = deferredInstall ? '<button class="btn pri" data-a="install">📲 Instalar la app</button>'
+    : isIOS() ? '<p class="small">En el iPhone o iPad, abre esta página en <b>Safari</b>, toca el botón <b>Compartir</b> (el cuadrado con la flecha hacia arriba) y elige <b>Añadir a pantalla de inicio</b>.</p>'
+    : '<p class="small">En Chrome del móvil: menú <b>⋮</b> → <b>Instalar aplicación</b> (o <b>Añadir a pantalla de inicio</b>). En el ordenador: icono de instalar a la derecha de la barra de direcciones.</p>';
+  return `<div class="card"><h3>📲 Instalar en el móvil o el ordenador</h3><p class="mut small">Se abre como una app, a pantalla completa y con su propio icono.</p>${how}</div>`;
+}
+function installBanner() {
+  if (isStandalone() || localStorage.getItem('cd_noinstall')) return '';
+  return `<div class="wrap"><div class="card row sp" style="border-color:var(--pri)"><div class="grow"><b>📲 Instala la app</b><div class="mut small">Ábrela como una app desde la pantalla de inicio.</div></div><div class="row">${deferredInstall ? '<button class="btn pri" data-a="install">Instalar</button>' : '<button class="btn pri" data-a="go" data-v="ajustes">Cómo instalar</button>'}<button class="btn" data-a="hideInstall">Ahora no</button></div></div></div>`;
+}
+const banners = () => installBanner() + loginBanner();
 function loginBanner() {
   if (cfg.token || localStorage.getItem('cd_nobanner')) return '';
   return `<div class="wrap"><div class="card row sp" style="border-color:var(--pri)"><div class="grow"><b>☁️ Crea tu cuenta gratis</b><div class="mut small">Guarda tus datos en la nube y úsalos en el móvil y en el ordenador.</div></div><div class="row"><button class="btn pri" data-a="go" data-v="ajustes">Crear cuenta / Entrar</button><button class="btn" data-a="hideBanner">Ahora no</button></div></div></div>`;
@@ -67,12 +85,14 @@ function attention() {
     if (why.length) rows.push({ c, s, why: why.join(' · '), k: f == null ? 5 : f });
   }));
   rows.sort((x, y) => x.k - y.k);
-  if (!rows.length) return loginBanner();
-  return loginBanner() + `<div class="wrap"><div class="card"><h3>⚠️ Requieren atención</h3><div class="list">${rows.slice(0, 8).map(r => `<div><span class="av">${esc(initials(r.s.name))}</span><div class="grow"><b>${esc(r.s.name)}</b><div class="mut small">${esc(r.c.name)} · ${esc(r.why)}</div></div><button class="btn sm" data-a="verFicha" data-id="${r.c.id}" data-s="${r.s.id}">Ver</button></div>`).join('')}</div></div></div>`;
+  if (!rows.length) return '';
+  return `<div class="wrap"><div class="card"><h3>⚠️ Requieren atención</h3><div class="list">${rows.slice(0, 8).map(r => `<div><span class="av">${esc(initials(r.s.name))}</span><div class="grow"><b>${esc(r.s.name)}</b><div class="mut small">${esc(r.c.name)} · ${esc(r.why)}</div></div><button class="btn sm" data-a="verFicha" data-id="${r.c.id}" data-s="${r.s.id}">Ver</button></div>`).join('')}</div></div></div>`;
 }
 function toolsClick(a, d) {
   const c = cur();
   switch (a) {
+    case 'install': if (deferredInstall) { deferredInstall.prompt(); deferredInstall.userChoice.finally(() => { deferredInstall = null; render(); }); } break;
+    case 'hideInstall': localStorage.setItem('cd_noinstall', '1'); render(); break;
     case 'hideBanner': localStorage.setItem('cd_nobanner', '1'); render(); break;
     case 'verFicha': ui.courseId = d.id; localStorage.setItem('cd_course', d.id); ui.studId = d.s; ui.view = 'alumnado'; render(); break;
     case 'todoAdd': { const t = $('#todoIn').value.trim(); if (!t) break; todos().unshift({ id: uid(), text: t, done: false }); save(); render(); break; }
