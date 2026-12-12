@@ -70,7 +70,8 @@ function openReuse() {
 }
 const _vcR = viewCuaderno;
 viewCuaderno = function () {
-  const h = _vcR();
+  let h = _vcR();
+  h = h.replace('<button class="btn pri" data-a="addStudents">+ Añadir alumnos</button>', '<div class="row" style="justify-content:center"><button class="btn pri" data-a="addStudents">+ Añadir alumnos</button><button class="btn" data-a="importar">⬆ Importar notas</button><button class="btn" data-a="reutilizar">⧉ Reutilizar otra clase</button></div>');
   return h.replace('<button class="btn sm" data-a="csv">CSV</button>', '<button class="btn sm" data-a="reutilizar" title="Copiar la estructura de otra clase o curso">⧉ Reutilizar</button><button class="btn sm" data-a="csv">CSV</button>');
 };
 const _toolsClickR = toolsClick;
